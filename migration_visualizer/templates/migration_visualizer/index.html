@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Django Migration Visualizer</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {% load static %}
+    <link
+      rel="stylesheet"
+      href="{% static 'migration_visualizer/styles.css' %}"
+    />
+  </head>
+  <body>
+    <div class="mv-shell">
+      <aside class="mv-sidebar">
+        <h1>Django Migration Visualizer</h1>
+
+        <form id="filter-form" class="mv-form">
+          <label>
+            <span>App label</span>
+            <input
+              type="text"
+              name="app_label"
+              value="{{ request.GET.app_label|default:'' }}"
+            />
+          </label>
+
+          <label class="mv-check">
+            <input
+              type="checkbox"
+              name="include_django_apps"
+              {%
+              if
+              request.GET.include_django_apps
+              %}checked{%
+              endif
+              %}
+            />
+            <span>Include Django internal apps</span>
+          </label>
+
+          <button type="submit">Refresh</button>
+        </form>
+
+        <div class="mv-meta">
+          <div>
+            <strong>Apps:</strong>
+            <span id="meta-app-count">{{ graph_meta.app_count }}</span>
+          </div>
+          <div>
+            <strong>Migrations:</strong>
+            <span id="meta-migration-count"
+              >{{ graph_meta.migration_count }}</span
+            >
+          </div>
+          <div>
+            <strong>Edges:</strong>
+            <span id="meta-edge-count">{{ graph_meta.edge_count }}</span>
+          </div>
+        </div>
+
+        <div class="mv-legend">
+          <h2>Legend</h2>
+          <ul>
+            <li><span class="legend-line dependency"></span> Dependency</li>
+            <li><span class="legend-line run-before"></span> Run before</li>
+            <li><span class="legend-line replaced-by"></span> Replaced by</li>
+          </ul>
+        </div>
+
+        <div class="mv-help">
+          <strong>Controls</strong>
+          <ul>
+            <li>Drag cards to reposition</li>
+            <li>Drag empty space to pan</li>
+            <li>Use mouse wheel to zoom</li>
+            <li>Click a migration to highlight its links</li>
+          </ul>
+        </div>
+      </aside>
+
+      <main class="mv-main">
+        <div id="viz-toolbar" class="mv-toolbar">
+          <button type="button" data-action="zoom-in">Zoom in</button>
+          <button type="button" data-action="zoom-out">Zoom out</button>
+          <button type="button" data-action="reset-layout">Reset layout</button>
+        </div>
+
+        <div class="mv-workspace">
+          <div class="mv-canvas-shell">
+              <svg id="graph" class="mv-graph"></svg>
+          </div>
+
+          <aside id="migration-details" class="mv-details is-empty">
+              <div class="mv-details-inner">
+                  <h2>Migration details</h2>
+                  <p class="mv-details-placeholder">Click a migration node to inspect its operations.</p>
+              </div>
+          </aside>
+      </div>
+      </main>
+    </div>
+
+    <div id="mv-toast" class="mv-toast" hidden></div>
+
+    <script>
+      window.MIGRATION_GRAPH_API_URL =
+        "{% url 'migration_visualizer:graph-api' %}";
+    </script>
+    <script src="{% static 'migration_visualizer/app.js' %}"></script>
+  </body>
+</html>
